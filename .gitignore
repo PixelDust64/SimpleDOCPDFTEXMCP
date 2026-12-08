@@ -1,0 +1,38 @@
+# Python & Packaging
+__pycache__/
+*.py[oc]
+build/
+dist/
+wheels/
+*.egg-info
+.venv/
+venv/
+
+# User / Project Documents (never commit user reports or manuscripts)
+*.docx
+*.doc
+*.pdf
+*.odt
+*.rtf
+*.epub
+*.bak
+*.bak*
+*_changes.txt
+
+# LaTeX build artifacts
+*.aux
+*.bbl
+*.blg
+*.fdb_latexmk
+*.fls
+*.log
+*.out
+*.synctex.gz
+*.toc
+
+# Local overrides & OS files
+.docs-guidelines.yaml
+.docs-guidelines.yml
+.docs-guidelines.json
+.DS_Store
+Thumbs.db

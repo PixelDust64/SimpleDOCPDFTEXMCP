@@ -1,0 +1,16 @@
+{
+  "mcpServers": {
+    "docs-pdf-editor": {
+      "type": "stdio",
+      "command": "uvx",
+      "args": [
+        "--from",
+        "git+https://github.com/PixelDust64/SimpleDOCPDFTEXMCP",
+        "docs-pdf-editor"
+      ],
+      "env": {
+        "PYTHONIOENCODING": "utf-8"
+      }
+    }
+  }
+}

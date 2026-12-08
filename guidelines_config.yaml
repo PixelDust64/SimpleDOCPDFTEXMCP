@@ -1,0 +1,283 @@
+# ==============================================================================
+# DOCUMENT-SPECIFIC GUIDELINES & FREQUENCY CHECKER CONFIGURATION (DEFAULTS)
+# ==============================================================================
+# ADVISORY:
+# "These are default style guidelines. You are highly encouraged to edit this
+# configuration to match your personal writing style and specific project needs."
+#
+# HOW TO CUSTOMIZE:
+# 1. Edit this file directly (`guidelines_config.yaml`), OR
+# 2. Place a `.docs-guidelines.yaml` (or `.docs-guidelines.json`) in your
+#    project directory to override/merge rules per project, OR
+# 3. Use the MCP tool `doc_guidelines_lint(action="customize_rule", ...)` to
+#    modify, disable, or delete any rule programmatically.
+# ==============================================================================
+
+advisory_message: >-
+  These are default style guidelines. You are highly encouraged to edit this
+  configuration to match your personal writing style and specific project needs.
+
+linter_integrations:
+  enable_nltk_ngrams: true
+  repeated_ngram_min_count: 4
+  enable_vale_if_installed: true
+
+global_frequency:
+  enabled: true
+  description: >-
+    Statistical frequency checker for pronouns, auxiliary verbs, and filler
+    expressions that weaken prose when overused.
+  watched_terms:
+    # Pronouns (threshold per 1,000 words)
+    "I":
+      category: pronoun
+      max_per_1000_words: 3.0
+      suggestion: "Rephrase around the subject, system, or evidence unless writing first-person narrative."
+    "we":
+      category: pronoun
+      max_per_1000_words: 5.0
+      suggestion: "Reduce repetitive 'we' by foregrounding components, methods, or direct outcomes."
+    "us":
+      category: pronoun
+      max_per_1000_words: 2.0
+      suggestion: "Prefer impersonal or direct phrasing instead of 'us'."
+    # Auxiliary / modal verbs
+    "will":
+      category: auxiliary_verb
+      max_per_1000_words: 4.0
+      suggestion: "Use present tense for current facts/system behavior; reserve 'will' strictly for future scope."
+    "would":
+      category: auxiliary_verb
+      max_per_1000_words: 3.0
+      suggestion: "Replace speculative 'would' with direct indicative statements or measured conditions."
+    "won't":
+      category: auxiliary_verb
+      max_per_1000_words: 1.0
+      suggestion: "Avoid informal contractions ('does not' / 'will not') or state positive constraints directly."
+    # Wordy / filler expressions
+    "in order to":
+      category: filler_phrase
+      max_per_1000_words: 0.5
+      suggestion: "Replace 'in order to' with concise 'to'."
+    "basically":
+      category: filler_word
+      max_per_1000_words: 0.3
+      suggestion: "Delete 'basically' and state the mechanism directly."
+    "actually":
+      category: filler_word
+      max_per_1000_words: 0.3
+      suggestion: "Delete 'actually' unless contrasting an explicit misconception."
+    "due to the fact that":
+      category: filler_phrase
+      max_per_1000_words: 0.2
+      suggestion: "Replace with 'because' or 'since'."
+    "at the end of the day":
+      category: filler_phrase
+      max_per_1000_words: 0.0
+      suggestion: "Remove cliché; state the conclusion directly."
+
+document_types:
+  technical_report:
+    label: "Technical Report"
+    enabled: true
+    guideline: >-
+      Maintain strict temporal consistency and clearly separate completed
+      fact-reporting from future planning or hypotheses.
+    llm_instructions:
+      - "Separate sections/paragraphs reporting completed engineering work (past/present factual tense) from future roadmap or integration plans."
+      - "Never mix past accomplishments ('implemented', 'deployed') with future promises or hypotheses ('will integrate', 'would enable') inside the same paragraph."
+      - "Quantify operational outcomes (latency, memory, error rate) rather than using vague qualifiers."
+    rules:
+      detect_mixed_tense_paragraphs: true
+      past_action_markers:
+        - "implemented"
+        - "deployed"
+        - "completed"
+        - "built"
+        - "measured"
+        - "configured"
+        - "tested"
+        - "migrated"
+        - "resolved"
+        - "executed"
+        - "this month"
+        - "last quarter"
+        - "in this release"
+      future_planning_markers:
+        - "will"
+        - "shall"
+        - "going to"
+        - "for future integration"
+        - "in the next phase"
+        - "future work will"
+        - "plan to"
+        - "intend to"
+        - "upcoming release"
+        - "we hypothesize"
+
+  scientific_paper:
+    label: "Scientific Paper"
+    enabled: true
+    guideline: >-
+      Objective, impersonal academic tone, passive or subject-led voice preference
+      where appropriate, and strict elimination of subjective or anecdotal phrasing.
+    llm_instructions:
+      - "Replace subjective scale adjectives ('huge', 'terrible', 'massive') with exact quantitative metrics, confidence intervals, or effect sizes."
+      - "Eliminate first-person singular ('I', 'my') and penalize excessive first-person plural ('we', 'our'); prefer subject-led or passive constructions ('The protocol evaluates...', 'Accuracy was measured...')."
+      - "Remove anecdotal or conversational expressions ('interestingly', 'by luck', 'in our experience')."
+    frequency_overrides:
+      "I": 0.0
+      "us": 0.0
+      "we": 1.5
+      "won't": 0.0
+      "basically": 0.0
+      "actually": 0.0
+    rules:
+      penalize_first_person: true
+      first_person_pronouns: ["I", "me", "my", "mine", "we", "us", "our", "ours"]
+      first_person_max_per_1000_words: 1.5
+      subjective_scale_terms:
+        "huge": "quantify exact magnitude, factor, or percentage"
+        "massive": "report exact token/byte/sample volume"
+        "giant": "specify exact parameter count or scale"
+        "tiny": "report exact size or threshold"
+        "terrible": "report exact error rate, degradation, or failure metric"
+        "horrible": "report exact performance degradation"
+        "awesome": "state the measured improvement objectively"
+        "amazing": "replace with statistical significance or effect size"
+        "incredible": "replace with empirical comparison"
+        "obviously": "remove; demonstrate via citation or proof"
+        "clearly": "remove unless backed immediately by an unambiguous figure/test"
+        "drastically": "prefer exact factor or percentage change"
+      anecdotal_phrases:
+        - "in our experience"
+        - "we felt"
+        - "we believe"
+        - "interestingly enough"
+        - "by luck"
+        - "surprisingly enough"
+        - "it seems to us"
+        - "rule of thumb"
+
+  book_chapter:
+    label: "Book Chapter / Fiction"
+    enabled: true
+    guideline: >-
+      Narrative timeline integrity and strict Point-of-View (POV) character
+      knowledge isolation.
+    llm_instructions:
+      - "POV Isolation Check: For every assertion, revelation, or sensory detail, verify: 'Does the POV character know or perceive this information at this specific point in the timeline?'"
+      - "Eliminate spoilers, omniscient timeline leaks, and heavy-handed foreshadowing unless explicitly requested by the author."
+      - "Verify historical/world-building vocabulary to prevent anachronisms."
+    frequency_overrides:
+      # Fiction naturally permits pronouns and modal verbs in dialogue/narration
+      "I": 35.0
+      "we": 15.0
+      "would": 8.0
+    rules:
+      enforce_pov_verification_prompt: true
+      pov_verification_question: "Does the POV character know this information at this specific point in the timeline?"
+      foreshadowing_and_spoiler_markers:
+        - "little did he know"
+        - "little did she know"
+        - "little did they know"
+        - "unbeknownst to"
+        - "years later"
+        - "decades later"
+        - "would eventually"
+        - "had no idea that"
+        - "as fate would have it"
+        - "before the tragedy"
+        - "for the last time"
+      anachronism_watchlist:
+        - "okay"
+        - "adrenaline rush"
+        - "bandwidth"
+        - "glitch"
+        - "laser-focused"
+
+  user_manual:
+    label: "User Manual / Step-by-Step Guide"
+    enabled: true
+    guideline: >-
+      Action-oriented, imperative tone, short sentences, and maximum procedural clarity.
+    llm_instructions:
+      - "Begin procedural steps with direct imperative action verbs ('Click Save', 'Connect the cable', 'Run the command')."
+      - "Rewrite convoluted conditionals into simple 'If [condition], [imperative action].' statements."
+      - "Keep sentences concise (target <= 20 words per sentence; one action per step)."
+    rules:
+      max_sentence_words: 20
+      require_imperative_in_steps: true
+      action_verbs:
+        - "click"
+        - "select"
+        - "connect"
+        - "open"
+        - "close"
+        - "run"
+        - "enter"
+        - "type"
+        - "press"
+        - "configure"
+        - "verify"
+        - "install"
+        - "remove"
+        - "restart"
+        - "save"
+        - "copy"
+        - "paste"
+        - "navigate"
+        - "enable"
+        - "disable"
+        - "check"
+        - "set"
+        - "download"
+        - "upload"
+      weak_non_imperative_openings:
+        - "you should"
+        - "you can"
+        - "you may want to"
+        - "the user should"
+        - "the user must"
+        - "the user can"
+        - "it is recommended to"
+        - "please try to"
+      complex_conditionals:
+        - "if you were to"
+        - "happen to"
+        - "in the event that"
+        - "should you happen"
+        - "assuming that you"
+        - "if it should occur"
+
+  screenplay:
+    label: "Screenplay / Script"
+    enabled: true
+    guideline: >-
+      Show, don't tell. Strict screenplay formatting and visual/auditory-only
+      descriptions in action lines.
+    llm_instructions:
+      - "Action lines must ONLY describe what a camera can see or a microphone can hear."
+      - "Eliminate 'unfilmable' internal thoughts, realizations, backstories, or emotional labels in action lines (e.g., replace 'He realizes he is sad' with physical behavior/expression)."
+      - "Preserve strict sluglines (INT./EXT. LOCATION - DAY/NIGHT), uppercase character cues, and dialogue blocks."
+    rules:
+      check_unfilmable_action_lines: true
+      unfilmable_internal_verbs:
+        - "realizes"
+        - "thinks"
+        - "wonders"
+        - "remembers"
+        - "knows that"
+        - "feels that"
+        - "decides to"
+        - "hopes"
+        - "regrets"
+        - "believes"
+        - "understands that"
+        - "imagines"
+        - "fears that"
+        - "is sad"
+        - "is angry"
+        - "is nervous"
+        - "reminds himself"
+        - "reminds herself"
