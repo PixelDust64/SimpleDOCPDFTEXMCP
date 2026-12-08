@@ -28,12 +28,12 @@ Compatible out of the box with:
 
 **Claude Code:**
 ```bash
-claude mcp add -s user docs-pdf-editor -- uvx --from git+https://github.com/PixelDust64/SimpleDOCPDFTEXMCP docs-pdf-editor
+claude mcp add -s user docs-pdf-editor uvx git+https://github.com/PixelDust64/SimpleDOCPDFTEXMCP
 ```
 
 **OpenAI Codex CLI:**
 ```bash
-codex mcp add docs-pdf-editor -- uvx --from git+https://github.com/PixelDust64/SimpleDOCPDFTEXMCP docs-pdf-editor
+codex mcp add docs-pdf-editor -- uvx git+https://github.com/PixelDust64/SimpleDOCPDFTEXMCP
 ```
 
 **OpenCode (`~/.config/opencode/opencode.json`):**
